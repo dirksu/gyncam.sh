@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
+set -euo pipefail
+
 # gyncam.sh – Pi USB Kamera Preview + Snapshot + SMB Upload
 # Uses GStreamer for stable video and snapshots
 
 # --- CONFIG ---
 DEV="/dev/video0"
-WIDTH=1280
-HEIGHT=800
+DISPLAY_WIDTH=1280
+DISPLAY_HEIGHT=800
+PREVIEV_WIDTH=1200
+PREVIEV_HEIGHT=720
 FPS=10
 SNAP_WIDTH=3840
 SNAP_HEIGHT=2160
@@ -90,9 +94,9 @@ snapshot() {
     log "Restarting preview..."
     gst-launch-1.0 -v \
       v4l2src device="$DEV" ! \
-      image/jpeg,width=$WIDTH,height=$HEIGHT,framerate=$FPS/1 ! \
+      image/jpeg,width=$PREVIEV_WIDTH,height=$PREVIEV_HEIGHT,framerate=$FPS/1 ! \
       jpegdec ! videoconvert !  videoscale ! \
-      video/x-raw,width=1280,height=800,format=RGB ! \
+      video/x-raw,width=$DISPLAY_WIDTH,height=$DISPLAY_HEIGHT,format=RGB ! \
       kmssink &
     GST_PID=$!
     sleep 1
@@ -103,9 +107,9 @@ log "Starting preview..."
 
 gst-launch-1.0 -v \
   v4l2src device=/dev/video0 ! \
-  image/jpeg,width=$WIDTH,height=$HEIGHT,framerate=$FPS/1 ! \
+  image/jpeg,width=$PREVIEW_WIDTH,height=$PREVIEW_HEIGHT,framerate=$FPS/1 ! \
   jpegdec ! videoconvert ! videoscale ! \
-  video/x-raw,width=1280,height=800,format=RGB ! \
+  video/x-raw,width=$DISPLAY_WIDTH,height=$DISPLAY_HEIGHT,format=RGB ! \
   kmssink &
 GST_PID=$!
 sleep 1  # kurz warten
